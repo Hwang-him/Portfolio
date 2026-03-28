@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>황상연 — 영상감독</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f0ece4;
+    --cream: #e8e0d0;
+    --red: #c8372d;
+    --gold: #b8960c;
+    --gray: #4a4540;
+    --light-gray: #9a9088;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+    font-size: 16px;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.3;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 28px 48px;
+    mix-blend-mode: normal;
+  }
+  .nav-logo {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+  }
+  .nav-links {
+    display: flex; gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 0 48px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(120px, 22vw, 320px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(240,236,228,0.05);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: 160px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 14vw, 200px);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .hero-name span {
+    display: block;
+    opacity: 0;
+    transform: translateY(100%);
+    animation: slideUp 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .hero-name span:nth-child(1) { animation-delay: 0.5s; }
+  .hero-name span:nth-child(2) { animation-delay: 0.7s; color: var(--red); }
+
+  .hero-desc {
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.9;
+    color: var(--light-gray);
+    max-width: 480px;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  .hero-scroll {
+    display: flex; align-items: center; gap: 16px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+    opacity: 0;
+    animation: fadeUp 1s 1.4s forwards;
+  }
+  .hero-scroll-line {
+    width: 60px; height: 1px;
+    background: var(--light-gray);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-scroll-line::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--white);
+    animation: scanLine 2s 2s infinite;
+  }
+
+  /* FILMSTRIP decoration */
+  .filmstrip {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 80px;
+    display: flex; flex-direction: column;
+    gap: 0;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .film-hole {
+    width: 24px; height: 18px;
+    border: 1.5px solid var(--white);
+    border-radius: 2px;
+    margin: 4px auto;
+    flex-shrink: 0;
+  }
+  .film-frame {
+    flex: 1;
+    border: 1px solid rgba(240,236,228,0.3);
+    margin: 2px 12px;
+    min-height: 60px;
+  }
+
+  /* WORKS */
+  .works {
+    padding: 120px 48px;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 80px;
+    border-top: 1px solid rgba(240,236,228,0.1);
+    padding-top: 32px;
+  }
+  .section-num {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0.15em;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 96px);
+    letter-spacing: 0.02em;
+    color: var(--white);
+  }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .work-item {
+    display: block;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16/10;
+    background: #111;
+    cursor: pointer;
+  }
+  .work-item:first-child { grid-column: 1 / -1; aspect-ratio: 21/9; }
+
+  .work-thumb {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16,1,0.3,1);
+    filter: saturate(0) brightness(0.7);
+  }
+
+  .work-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .work-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 20px,
+      rgba(240,236,228,0.02) 20px,
+      rgba(240,236,228,0.02) 21px
+    );
+  }
+
+  .wp-1 { background: linear-gradient(135deg, #0d1117 0%, #1a0a0a 100%); }
+  .wp-2 { background: linear-gradient(135deg, #0a0d17 0%, #0a1a10 100%); }
+  .wp-3 { background: linear-gradient(135deg, #17100a 0%, #0a1715 100%); }
+  .wp-4 { background: linear-gradient(135deg, #100a17 0%, #17100a 100%); }
+  .wp-5 { background: linear-gradient(135deg, #0a1710 0%, #170a0d 100%); }
+
+  .work-placeholder-icon {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 10vw, 140px);
+    color: rgba(240,236,228,0.04);
+    letter-spacing: 0.05em;
+    z-index: 1;
+  }
+
+  .work-item:hover .work-placeholder,
+  .work-item:hover .work-thumb {
+    transform: scale(1.04);
+  }
+
+  .work-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 32px;
+  }
+  .work-item:hover .work-overlay { opacity: 1; }
+
+  .work-category {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .work-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 3vw, 46px);
+    letter-spacing: 0.02em;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .work-year {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--light-gray);
+  }
+
+  /* WORK LABELS always visible */
+  .work-label {
+    position: absolute; bottom: 20px; left: 24px;
+    z-index: 3;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .work-item:hover .work-label { opacity: 0; }
+  .work-label-num {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(240,236,228,0.4);
+    letter-spacing: 0.15em;
+  }
+
+  /* ABOUT */
+  .about {
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .about-left { position: sticky; top: 120px; }
+
+  .about-portrait {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: #111;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portrait-placeholder {
+    width: 100%; height: 100%;
+    background: linear-gradient(170deg, #1a1510 0%, #0d0a08 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .portrait-placeholder::after {
+    content: '황상연';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: rgba(240,236,228,0.05);
+    letter-spacing: 0.1em;
+  }
+
+  .portrait-label {
+    position: absolute; bottom: -1px; left: 0; right: 0;
+    background: var(--red);
+    padding: 14px 20px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .about-right {}
+
+  .about-text {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 18px;
+    line-height: 2;
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 48px;
+  }
+
+  .about-text strong {
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 48px;
+  }
+  .stat-item {
+    background: rgba(240,236,228,0.04);
+    padding: 28px 24px;
+    border: 1px solid rgba(240,236,228,0.08);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .stat-num span { color: var(--red); }
+  .stat-label {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+  }
+
+  .skills-list {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .skill-tag {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid rgba(240,236,228,0.2);
+    padding: 10px 20px;
+    color: var(--light-gray);
+    transition: all 0.3s;
+  }
+  .skill-tag:hover {
+    border-color: var(--red);
+    color: var(--white);
+    background: rgba(200,55,45,0.1);
+  }
+
+  /* CONTACT */
+  .contact {
+    padding: 120px 48px;
+    border-top: 1px solid rgba(240,236,228,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-bg {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(100px, 20vw, 280px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(240,236,228,0.03);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .contact-content {
+    position: relative; z-index: 2;
+    max-width: 800px;
+  }
+
+  .contact-cta {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 9vw, 130px);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    margin-bottom: 48px;
+  }
+  .contact-cta em {
+    font-style: normal;
+    color: var(--red);
+    -webkit-text-stroke: 0;
+  }
+
+  .contact-links {
+    display: flex; flex-direction: column; gap: 2px;
+    margin-bottom: 60px;
+  }
+
+  .contact-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 0;
+    border-top: 1px solid rgba(240,236,228,0.1);
+    text-decoration: none;
+    color: var(--white);
+    transition: padding-left 0.4s cubic-bezier(0.16,1,0.3,1);
+    group: true;
+  }
+  .contact-link:hover { padding-left: 20px; }
+  .contact-link:hover .contact-link-label { color: var(--red); }
+  .contact-link:last-child { border-bottom: 1px solid rgba(240,236,228,0.1); }
+
+  .contact-link-label {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--light-gray);
+    transition: color 0.3s;
+  }
+  .contact-link-value {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 20px;
+    font-weight: 300;
+  }
+  .contact-link-arrow {
+    font-size: 20px;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s;
+    color: var(--red);
+  }
+  .contact-link:hover .contact-link-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(240,236,228,0.06);
+  }
+  footer p {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--gray);
+    letter-spacing: 0.05em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scanLine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  /* SCROLL ANIMATIONS - visible by default, animate as enhancement */
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-stagger > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Video modal */
+  .video-modal {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 9000;
+    background: rgba(0,0,0,0.92);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .video-modal.active { display: flex; }
+  .video-modal-inner {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    aspect-ratio: 16/9;
+    background: #000;
+  }
+  .video-modal-inner iframe {
+    width: 100%; height: 100%;
+    border: none;
+  }
+  .video-modal-close {
+    position: absolute;
+    top: -48px; right: 0;
+    background: none;
+    border: none;
+    color: var(--white);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .video-modal-close:hover { opacity: 1; }
+
+  /* Work card — thumbnail only */
+  .work-media {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+  .work-thumbnail {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0.4) brightness(0.75);
+    transition: filter 0.4s ease, transform 0.6s cubic-bezier(0.16,1,0.3,1);
+    z-index: 1;
+  }
+  .work-item:hover .work-thumbnail {
+    filter: saturate(0.7) brightness(0.85);
+    transform: scale(1.03);
+  }
+  .work-play-icon {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(200,55,45,0.9);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 4;
+    transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), background 0.2s;
+    pointer-events: none;
+  }
+  .work-play-icon svg { width: 22px; height: 22px; fill: white; margin-left: 4px; }
+  .work-item:hover .work-play-icon {
+    transform: translate(-50%, -50%) scale(1.15);
+    background: rgba(200,55,45,1);
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 0 24px 48px; }
+    .works { padding: 80px 24px; }
+    .works-grid { grid-template-columns: 1fr; }
+    .work-item:first-child { aspect-ratio: 16/9; }
+    .about { grid-template-columns: 1fr; padding: 80px 24px; gap: 48px; }
+    .about-left { position: static; }
+    .contact { padding: 80px 24px; }
+    footer { padding: 24px; flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HSY FILMS</div>
+  <ul class="nav-links">
+    <li><a href="#works">작품</a></li>
+    <li><a href="#about">소개</a></li>
+    <li><a href="#contact">연락</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">DIRECTOR</div>
+  <div class="filmstrip" aria-hidden="true">
+    <div class="film-hole"></div><div class="film-frame"></div>
+    <div class="film-hole"></div><div class="film-frame"></div>
+    <div class="film-hole"></div><div class="film-frame"></div>
+    <div class="film-hole"></div><div class="film-frame"></div>
+    <div class="film-hole"></div><div class="film-frame"></div>
+    <div class="film-hole"></div><div class="film-frame"></div>
+    <div class="film-hole"></div><div class="film-frame"></div>
+    <div class="film-hole"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">영상감독 · Film Director · 2024</div>
+    <h1 class="hero-name">
+      <span>황상연</span>
+      <span>DIRECTOR</span>
+    </h1>
+    <p class="hero-desc">
+      렌즈를 통해 세상을 재구성합니다.<br>
+      광고, 다큐멘터리, 뮤직비디오 — 모든 프레임에 이야기를 담습니다.
+    </p>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    스크롤
+  </div>
+</section>
+
+<!-- WORKS -->
+<section class="works" id="works">
+  <div class="section-header reveal">
+    <span class="section-num">01 / WORKS</span>
+    <h2 class="section-title">작품</h2>
+  </div>
+
+  <div class="works-grid reveal-stagger">
+
+    <a class="work-item" href="https://www.youtube.com/watch?v=NkjhY9ltvBk" target="_blank" rel="noopener">
+      <div class="work-media">
+        <img class="work-thumbnail" src="https://img.youtube.com/vi/NkjhY9ltvBk/maxresdefault.jpg" alt="87dance - Smileless">
+      </div>
+      <div class="work-play-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="work-label"><span class="work-label-num">001</span></div>
+      <div class="work-overlay">
+        <div class="work-category">뮤직비디오</div>
+        <div class="work-title">87dance — Smileless</div>
+        <div class="work-year">2024</div>
+      </div>
+    </a>
+
+    <a class="work-item" href="https://www.youtube.com/watch?v=nQWirnbGpXM" target="_blank" rel="noopener">
+      <div class="work-media">
+        <img class="work-thumbnail" src="https://img.youtube.com/vi/nQWirnbGpXM/maxresdefault.jpg" alt="Replica Dream - Avoider">
+      </div>
+      <div class="work-play-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="work-label"><span class="work-label-num">002</span></div>
+      <div class="work-overlay">
+        <div class="work-category">뮤직비디오</div>
+        <div class="work-title">Replica Dream — Avoider</div>
+        <div class="work-year">2025</div>
+      </div>
+    </a>
+
+    <a class="work-item" href="https://www.youtube.com/watch?v=WyBurU2Xtws" target="_blank" rel="noopener">
+      <div class="work-media">
+        <img class="work-thumbnail" src="https://img.youtube.com/vi/WyBurU2Xtws/maxresdefault.jpg" alt="벤치위레오 - Santa Maria">
+      </div>
+      <div class="work-play-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="work-label"><span class="work-label-num">003</span></div>
+      <div class="work-overlay">
+        <div class="work-category">뮤직비디오</div>
+        <div class="work-title">벤치위레오 — Santa Maria</div>
+        <div class="work-year">2025</div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left reveal">
+    <div class="about-portrait">
+      <div class="portrait-placeholder"></div>
+      <div class="portrait-label">황상연 · Director</div>
+    </div>
+  </div>
+  <div class="about-right">
+    <div class="section-header reveal">
+      <span class="section-num">02 / ABOUT</span>
+      <h2 class="section-title">소개</h2>
+    </div>
+    <p class="about-text reveal">
+      <strong>황상연</strong>은 영상이라는 언어로 브랜드와 인간의 이야기를 잇는 영상감독입니다.<br><br>
+      광고 캠페인부터 뮤직비디오, 다큐멘터리까지 — 각각의 프로젝트에서 독자적인 시각 언어를 구축하며, 
+      <strong>감각적인 미장센</strong>과 <strong>강렬한 서사</strong>를 통해 기억에 남는 영상을 만듭니다.
+    </p>
+    <div class="stats-grid reveal-stagger">
+      <div class="stat-item">
+        <div class="stat-num">50<span>+</span></div>
+        <div class="stat-label">작품 수</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">8<span>년</span></div>
+        <div class="stat-label">경력</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">30<span>+</span></div>
+        <div class="stat-label">브랜드 협업</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">5<span>개</span></div>
+        <div class="stat-label">수상 경력</div>
+      </div>
+    </div>
+    <div class="skills-list reveal">
+      <span class="skill-tag">감독</span>
+      <span class="skill-tag">촬영</span>
+      <span class="skill-tag">편집</span>
+      <span class="skill-tag">색보정</span>
+      <span class="skill-tag">광고영상</span>
+      <span class="skill-tag">뮤직비디오</span>
+      <span class="skill-tag">다큐멘터리</span>
+      <span class="skill-tag">드라마</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-bg">CONTACT</div>
+  <div class="contact-content">
+    <div class="section-header reveal">
+      <span class="section-num">03 / CONTACT</span>
+    </div>
+    <h2 class="contact-cta reveal">
+      함께<br>
+      <em>이야기를</em><br>
+      만들어요
+    </h2>
+    <div class="contact-links reveal">
+      <a href="/cdn-cgi/l/email-protection#2a424f4646456a425d4b444d594b444d534f454404494547" class="contact-link">
+        <span class="contact-link-label">Email</span>
+        <span class="contact-link-value"><span class="__cf_email__" data-cfemail="452d2029292a052d32242b2236242b223c202a2b6b262a28">[email&#160;protected]</span></span>
+        <span class="contact-link-arrow">→</span>
+      </a>
+      <a href="#" class="contact-link">
+        <span class="contact-link-label">Instagram</span>
+        <span class="contact-link-value">@hwangsangyeon</span>
+        <span class="contact-link-arrow">→</span>
+      </a>
+      <a href="#" class="contact-link">
+        <span class="contact-link-label">Vimeo</span>
+        <span class="contact-link-value">vimeo.com/hwangsangyeon</span>
+        <span class="contact-link-arrow">→</span>
+      </a>
+      <a href="tel:+821000000000" class="contact-link">
+        <span class="contact-link-label">Phone</span>
+        <span class="contact-link-value">+82 10-0000-0000</span>
+        <span class="contact-link-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2024 황상연. All rights reserved.</p>
+  <p>Seoul, Korea · Film Director</p>
+</footer>
+
+<script>
+
+  // Parallax on hero bg text
